@@ -12,3 +12,14 @@ build/
 *.db
 *.db-*
 *.sqlite*
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.dump
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

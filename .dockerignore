@@ -9,6 +9,11 @@ htmlcov
 dist
 build
 .env
+.env.*
+*.pem
+*.key
+*.dump
+*.log
 *.db
 *.db-*
 *.sqlite*

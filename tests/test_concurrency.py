@@ -11,7 +11,6 @@ from stockhold.store import Database, DomainError, audit_events, reservations
 
 
 def _make_workers(db, count, clock=None):
-    """Create independent engines sequentially before any contenders start."""
     return [Database(db.engine.url, clock=clock) for _ in range(count)]
 
 
@@ -47,7 +46,6 @@ def _audit_count(db, reservation_id, to_state=None):
 
 
 def _process_reserve(database_url, key):
-    """Process-pool worker: create and close its own engine inside the child."""
     database = Database(database_url)
     try:
         try:
@@ -246,9 +244,9 @@ def test_audit_insert_failure_rolls_back_reservation_and_transition(db):
     assert db.audit()["ok"] is True
 
 
+# Stringifying the URL would mask the password in child processes.
 def test_processes_allocate_only_available_stock_with_independent_engines(db):
     db.create_product("PROCESS", 2)
-    # Pass the picklable URL object; str(URL) masks its password and breaks PostgreSQL.
     database_url = db.engine.url
     context = multiprocessing.get_context("spawn")
     with ProcessPoolExecutor(max_workers=4, mp_context=context) as pool:

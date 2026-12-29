@@ -1,5 +1,3 @@
-"""Run real HTTP contention, replay and expiry against disposable synthetic stock."""
-
 import json
 import socket
 import tempfile

@@ -1,5 +1,3 @@
-"""SQL storage and database-enforced inventory counters."""
-
 import re
 import uuid
 from collections import defaultdict
@@ -117,7 +115,10 @@ class Database:
         elif parsed.drivername == "postgresql+psycopg":
             connect_args = {
                 "connect_timeout": 5,
-                "options": "-c lock_timeout=5000 -c statement_timeout=10000",
+                "options": (
+                    f"{parsed.query.get('options', '')} -c lock_timeout=5000 "
+                    "-c statement_timeout=10000"
+                ).strip(),
             }
         else:
             raise ValueError("Supported databases are sqlite and postgresql+psycopg")
@@ -189,7 +190,8 @@ class Database:
         if result.rowcount != 1:
             raise DomainError("not_found", "Product not found", 404)
 
-    def _lock_reservation_product(self, conn, reservation_id):
+    # Lock the product first to keep a consistent lock order per SKU.
+    def _load_reservation_for_update(self, conn, reservation_id):
         reservation_sku = (
             select(reservations.c.sku).where(reservations.c.id == reservation_id).scalar_subquery()
         )
@@ -200,6 +202,11 @@ class Database:
         )
         if result.rowcount != 1:
             raise DomainError("not_found", "Reservation not found", 404)
+        return (
+            conn.execute(select(reservations).where(reservations.c.id == reservation_id))
+            .mappings()
+            .one()
+        )
 
     def _now(self, conn):
         if self.clock is not None:
@@ -355,13 +362,8 @@ class Database:
             raise DomainError("invalid_transition", "Action must be confirm or cancel")
         deferred_error = None
         with self.engine.begin() as conn:
-            self._lock_reservation_product(conn, reservation_id)
+            reservation = self._load_reservation_for_update(conn, reservation_id)
             now = self._now(conn)
-            reservation = (
-                conn.execute(select(reservations).where(reservations.c.id == reservation_id))
-                .mappings()
-                .one()
-            )
             if reservation["state"] == "held" and reservation["expires_at"] <= now:
                 result = self._finish(conn, reservation, "expired", now)
                 deferred_error = DomainError("expired", "Reservation has expired")
@@ -381,7 +383,6 @@ class Database:
         return result
 
     def expire(self, limit=100):
-        """Process at most limit candidates, committing each release independently."""
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError("Sweep limit must be an integer between 1 and 1000")
         with self.engine.connect() as conn:
@@ -399,27 +400,21 @@ class Database:
         expired, released = 0, 0
         for identifier in candidates:
             with self.engine.begin() as conn:
-                self._lock_reservation_product(conn, identifier)
+                held = self._load_reservation_for_update(conn, identifier)
                 now = self._now(conn)
-                held = (
-                    conn.execute(select(reservations).where(reservations.c.id == identifier))
-                    .mappings()
-                    .one()
-                )
                 if held["state"] == "held" and held["expires_at"] <= now:
                     self._finish(conn, held, "expired", now)
                     expired += 1
                     released += held["quantity"]
         return {"examined": len(candidates), "expired": expired, "released_units": released}
 
+    # SQLite needs an explicit BEGIN for a consistent read snapshot.
     def audit(self):
-        """Compare counters and transition history from one consistent read snapshot."""
         with self.engine.connect() as conn:
             if self.engine.dialect.name == "postgresql":
                 conn = conn.execution_options(isolation_level="REPEATABLE READ")
             with conn.begin():
                 if self.engine.dialect.name == "sqlite":
-                    # sqlite3 legacy mode doesn't BEGIN on SELECT. Start a real read snapshot.
                     conn.exec_driver_sql("BEGIN")
                 stock = conn.execute(select(products)).mappings().all()
                 holds = conn.execute(select(reservations)).mappings().all()

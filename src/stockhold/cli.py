@@ -1,5 +1,3 @@
-"""Local StockHold commands."""
-
 import argparse
 import json
 import os

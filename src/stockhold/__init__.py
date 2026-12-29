@@ -1,1 +1,0 @@
-"""StockHold transactional inventory service."""

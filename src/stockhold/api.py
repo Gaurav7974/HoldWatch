@@ -1,5 +1,3 @@
-"""Bounded JSON API; database errors never expose SQL or connection secrets."""
-
 import json
 import math
 
