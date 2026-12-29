@@ -8,7 +8,7 @@
 
 ## What changed
 
-This is an extension of [StockHold](https://github.com/Mzulhaq/stockhold/tree/277e2058b9bfb94437679c99c48d5a17e4ca8ca7) ([MIT](LICENSE)). StockHold provides the API, reservation transactions, audit and cleanup worker. HoldWatch adds the read-only backlog report, recovery tests and isolated PostgreSQL test schemas.
+The reservation API handles holds with transactions, an audit trail and a cleanup worker. HoldWatch adds the read-only backlog report, recovery tests and isolated PostgreSQL test schemas.
 
 | Priority | Signal | Example from the tests |
 |---|---|---|
@@ -54,8 +54,12 @@ python -m pytest -q -s tests/test_expiry_backlog.py
 
 Expect **two passing tests**. Run `python -m pytest -q` for the full suite. A local run with PostgreSQL 18.4 passed all 81 tests. Without the URL, the default SQLite run passed 79 and skipped both reporting tests.
 
-Run `python scripts/demo.py` for the original SQLite demo. See the [StockHold API and design](https://github.com/Mzulhaq/stockhold/blob/277e2058b9bfb94437679c99c48d5a17e4ca8ca7/README.md) for the underlying reservation workflow.
+Run `python scripts/demo.py` for the SQLite demo. See [Reservation lifecycle](evidence/design.md) for the underlying reservation workflow.
 
 ## Use the report
 
 Run [expiry_backlog.sql](reports/expiry_backlog.sql) in a PostgreSQL client connected to a populated StockHold schema. The query requires read access to `sh_products` and `sh_reservations`. An empty result means no overdue holds were visible at statement start. It does not certify the entire inventory or release any stock. The worker must recheck state before updating it.
+
+---
+
+HoldWatch extends StockHold (MIT). Upstream copyright notice: [LICENSE](LICENSE).
