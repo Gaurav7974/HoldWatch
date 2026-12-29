@@ -3,8 +3,8 @@ import json
 import pytest
 from sqlalchemy import update
 
-from stockhold.cli import main
-from stockhold.store import Database, audit_events, products
+from holdwatch.cli import main
+from holdwatch.store import Database, audit_events, products
 
 
 def test_bounded_expiry_sweep_releases_each_hold_once(db):

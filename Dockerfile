@@ -7,6 +7,6 @@ COPY src ./src
 RUN pip install --no-cache-dir --no-deps .
 COPY scripts ./scripts
 RUN mkdir /data && chown 10001:10001 /data
-ENV STOCKHOLD_DATABASE_URL=sqlite:////data/stockhold.db
+ENV HOLDWATCH_DATABASE_URL=sqlite:////data/holdwatch.db
 USER 10001:10001
 CMD ["python", "scripts/demo.py"]

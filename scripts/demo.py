@@ -10,12 +10,12 @@ from pathlib import Path
 
 import uvicorn
 
-from stockhold.api import create_app
-from stockhold.store import Database
+from holdwatch.api import create_app
+from holdwatch.store import Database
 
 
 def run_demo():
-    with tempfile.TemporaryDirectory(prefix="stockhold-demo-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="holdwatch-demo-") as temporary:
         database = Database(f"sqlite:///{Path(temporary) / 'demo.db'}")
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.bind(("127.0.0.1", 0))

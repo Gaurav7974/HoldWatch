@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
-from stockhold.store import Database, DomainError
+from holdwatch.store import Database, DomainError
 
 
 def _unique(pairs):
@@ -60,7 +60,7 @@ async def read_payload(request, required, optional=frozenset()):
 
 
 def create_app(db: Database):
-    app = FastAPI(title="StockHold", version="0.1.0")
+    app = FastAPI(title="HoldWatch", version="0.1.0")
 
     @app.exception_handler(DomainError)
     async def domain_error(request, error):

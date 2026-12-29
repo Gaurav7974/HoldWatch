@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateSchema, DropSchema
 
-from stockhold.store import Database
+from holdwatch.store import Database
 
 
 @pytest.fixture

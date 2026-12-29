@@ -7,7 +7,7 @@ from threading import Barrier
 import pytest
 from sqlalchemy import event, func, select
 
-from stockhold.store import Database, DomainError, audit_events, reservations
+from holdwatch.store import Database, DomainError, audit_events, reservations
 
 
 def _make_workers(db, count, clock=None):

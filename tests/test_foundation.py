@@ -3,8 +3,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import insert, update
 from sqlalchemy.exc import IntegrityError
 
-from stockhold.api import create_app
-from stockhold.store import Database, DomainError, products, schema_version
+from holdwatch.api import create_app
+from holdwatch.store import Database, DomainError, products, schema_version
 
 
 def test_create_read_and_persist(db):

@@ -58,8 +58,8 @@ Run `python scripts/demo.py` for the SQLite demo. See [Reservation lifecycle](ev
 
 ## Use the report
 
-Run [expiry_backlog.sql](reports/expiry_backlog.sql) in a PostgreSQL client connected to a populated StockHold schema. The query requires read access to `sh_products` and `sh_reservations`. An empty result means no overdue holds were visible at statement start. It does not certify the entire inventory or release any stock. The worker must recheck state before updating it.
+Run [expiry_backlog.sql](reports/expiry_backlog.sql) in a PostgreSQL client connected to a populated inventory database. The query requires read access to `sh_products` and `sh_reservations`. An empty result means no overdue holds were visible at statement start. It does not certify the entire inventory or release any stock. The worker must recheck state before updating it.
 
 ---
 
-HoldWatch extends StockHold (MIT). Upstream copyright notice: [LICENSE](LICENSE).
+MIT licensed. Copyright notices: [LICENSE](LICENSE).

@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
-from stockhold.api import create_app
+from holdwatch.api import create_app
 
 
 @pytest.fixture

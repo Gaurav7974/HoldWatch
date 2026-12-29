@@ -20,12 +20,12 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: stockhold
+          POSTGRES_USER: holdwatch
           POSTGRES_PASSWORD: ci-only-placeholder
-          POSTGRES_DB: stockhold_test
+          POSTGRES_DB: holdwatch_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U stockhold -d stockhold_test"
+          --health-cmd "pg_isready -U holdwatch -d holdwatch_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -39,8 +39,8 @@ jobs:
       - run: python -m ruff format --check .
       - name: Test database integration
         env:
-          TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://stockhold:ci-only-placeholder@localhost:5432/stockhold_test' || '' }}
-        run: python -m pytest --cov=stockhold --cov-report=term-missing
+          TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://holdwatch:ci-only-placeholder@localhost:5432/holdwatch_test' || '' }}
+        run: python -m pytest --cov=holdwatch --cov-report=term-missing
       - run: python scripts/demo.py
       - run: python -m build
   windows:
@@ -58,5 +58,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - run: docker build -t stockhold .
-      - run: docker run --rm --network none stockhold
+      - run: docker build -t holdwatch .
+      - run: docker run --rm --network none holdwatch

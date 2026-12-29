@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import event, inspect, text
 
-from stockhold.store import Database, DomainError
+from holdwatch.store import Database, DomainError
 
 
 @pytest.fixture

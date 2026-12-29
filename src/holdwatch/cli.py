@@ -6,8 +6,8 @@ import sys
 import uvicorn
 from sqlalchemy.exc import SQLAlchemyError
 
-from stockhold.api import create_app
-from stockhold.store import Database
+from holdwatch.api import create_app
+from holdwatch.store import Database
 
 
 def port(value):
@@ -26,7 +26,7 @@ def main(argv=None):
     audit = commands.add_parser("audit", help="Check inventory and transition-history invariants")
     for command in (serve, expire, audit):
         command.add_argument(
-            "--database-url", default=os.getenv("STOCKHOLD_DATABASE_URL", "sqlite:///stockhold.db")
+            "--database-url", default=os.getenv("HOLDWATCH_DATABASE_URL", "sqlite:///holdwatch.db")
         )
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=port, default=8000)
@@ -46,7 +46,7 @@ def main(argv=None):
     except (ValueError, SQLAlchemyError, OSError):
         print(
             json.dumps(
-                {"error": "Unable to initialize or run StockHold; check local configuration"}
+                {"error": "Unable to initialize or run HoldWatch; check local configuration"}
             ),
             file=sys.stderr,
         )
